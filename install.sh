@@ -52,6 +52,10 @@ function _gh_latest_version(){
   | jq -j -e '.tag_name | ltrimstr("v")'
 }
 
+function _has_subid_range(){
+  grep -q "^${USER:?}:" /etc/subuid && grep -q "^${USER:?}:" /etc/subgid
+}
+
 function _check_apt-fast(){
   _has_cmd apt-fast || install-apt-fast
 }
@@ -355,6 +359,17 @@ function install-slimtoolkit(){
 #    _install_gh_tgz $REPO "${VERSION}/dist_linux${ARCH}.tar.gz" \
 #      --strip-components 1
   }
+}
+
+function install-podman(){
+  echo $FUNCNAME
+  _check_apt-fast || return $?
+  _has_cmd podman || sudo apt-fast install -y podman buildah slirp4netns fuse-overlayfs uidmap || return $?
+  # rootless needs a subuid/subgid range for the invoking user; both are
+  # idempotent, and on this host the range was already present.
+  _has_subid_range || sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 ${USER:?} || return $?
+  podman info >/dev/null || return $?
+  podman --version >&2
 }
 
 # If not sourced

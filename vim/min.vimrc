@@ -174,3 +174,11 @@ au FileType dockerfile setl ts=2 sw=2 sts=2 foldmethod=expr foldlevel=2
 
 augroup END
 
+
+"" Clipboard over ssh/mosh: OSC 52 fallback after wayland/x11 (vim 9.1+ osc52 package)
+if exists('+clipmethod') && !has('gui_running')
+  let g:osc52_force_avail = 1   " tmux's DA1 reply hides the outer terminal's OSC 52 support
+  let g:osc52_disable_paste = 1 " mosh can't relay OSC 52 reads; paste with the terminal instead
+  silent! packadd osc52
+  set clipmethod+=osc52
+endif

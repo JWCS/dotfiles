@@ -64,15 +64,20 @@ function _check-git(){
   install-git
 }
 
-function _install_gh_deb(){(
-  local REPO=${1:?}
-  local DL_PATH=${2:?}
-  local DL_DEB=${DL_PATH##*/}
+function _install_url_deb(){(
+  local URL=${1:?}
+  local DL_DEB=${URL##*/}
   _mkcd /tmp/Downloads
   _check_apt-fast || return $?
-  [ -f $DL_DEB ] || curl -OL https://github.com/$REPO/releases/download/$DL_PATH || return $?
+  [ -f $DL_DEB ] || curl -fL -o $DL_DEB "$URL" || return $?
   sudo apt-fast install ./$DL_DEB
 )}
+
+function _install_gh_deb(){
+  local REPO=${1:?}
+  local DL_PATH=${2:?}
+  _install_url_deb "https://github.com/$REPO/releases/download/$DL_PATH"
+}
 
 # REPO DL_PATH [TAR ARGS...]
 function _install_gh_tgz(){(
@@ -292,6 +297,49 @@ function install-uv(){
   curl -LsSf https://astral.sh/uv/install.sh | sh
 }
 
+# Ubuntu archive only. One package per line so a subset is easy to copy.
+# fd-find's binary is fdfind; link fd the same way as new_machine_setup.sh.
+function std_dev_apt(){
+  echo $FUNCNAME
+  _check_apt-fast || return $?
+  sudo apt-fast install -y \
+    age \
+    apt-utils \
+    build-essential \
+    ca-certificates \
+    curl \
+    dialog \
+    dos2unix \
+    fd-find \
+    htop \
+    jq \
+    keychain \
+    less \
+    libfuse2t64 \
+    libfuse3-dev \
+    mosh \
+    ncdu \
+    net-tools \
+    proxychains4 \
+    python-is-python3 \
+    python3-pip \
+    ripgrep \
+    shellcheck \
+    sysstat \
+    tmux \
+    ubuntu-advantage-tools \
+    ubuntu-drivers-common \
+    ubuntu-minimal \
+    ubuntu-standard \
+    vim-gtk3 \
+    wget \
+    xclip || return $?
+  if [ -x /usr/bin/fdfind ] && [ ! -e ~/.local/bin/fd ]; then
+    mkdir -p ~/.local/bin
+    ln -s /usr/bin/fdfind ~/.local/bin/fd
+  fi
+}
+
 function install-common-apt(){
   echo $FUNCNAME
   _check_apt-fast || return $?
@@ -343,6 +391,17 @@ function install-dive(){
   ARCH=$(_dist_arch) || return $?
   VERSION=$(_gh_latest_version $REPO) || return $?
   _install_gh_deb $REPO "v${VERSION}/dive_${VERSION}_linux_${ARCH}.deb"
+}
+
+# GitLab publishes the deb. GitHub release assets 404.
+function install-glab(){
+  echo $FUNCNAME
+  local ARCH VERSION
+  ARCH=$(_dist_arch) || return $?
+  _has_cmd jq || install-jq || return $?
+  VERSION=$(curl -fsSL "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/releases" \
+    | jq -j -e '.[0].tag_name | ltrimstr("v")') || return $?
+  _install_url_deb "https://gitlab.com/gitlab-org/cli/-/releases/v${VERSION}/downloads/glab_${VERSION}_linux_${ARCH}.deb"
 }
 
 function install-slimtoolkit(){

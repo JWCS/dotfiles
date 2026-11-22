@@ -33,14 +33,6 @@ if [ -d "$HOME/.pyenv" ]; then
   fi
 fi
 
-# pipx
-if _has_cmd pipx; then
-  if ! _has_cmd register-python-argcomplete; then
-    pipx install argcomplete
-  fi
-  eval "$(register-python-argcomplete pipx)"
-fi
-
 # uv
 if _has_cmd uv; then
   eval "$(uv generate-shell-completion bash)"

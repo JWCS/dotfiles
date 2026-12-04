@@ -188,7 +188,7 @@ function install-sops(){
 function install-subrepo(){
   _check-git
   echo $FUNCNAME
-  local REPO='~/.local/share/git-subrepo'
+  local REPO=~/.local/share/git-subrepo
   if [ -d $REPO ]; then
     cd $REPO && git pull
   else

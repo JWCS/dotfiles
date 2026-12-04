@@ -92,7 +92,7 @@ fi
 
 # BRC_FEAT_GIT_PROXY=1
 if _is_set BRC_FEAT_GIT_PROXY; then
-  alias_nice git-proxy "HTTPS_PROXY=socks5://127.0.0.1:1080 git"
+  alias_nice git-proxy "HTTPS_PROXY=socks5h://127.0.0.1:1080 git"
 fi
 
 # BRC_FEAT_WSL=1

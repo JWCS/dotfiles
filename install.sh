@@ -227,7 +227,17 @@ function install-bat(){
 function install-tmux(){
   echo $FUNCNAME
   _check_apt-fast || return $?
-  _has_cmd tmux || sudo apt-fast install -y tmux xclip
+  _has_cmd xclip || sudo apt-fast install -y xclip || return $?
+  local ARCH VERSION REPO
+  REPO="tmux/tmux-builds"
+  case "$(_dist_arch_long)" in
+    x86_64) ARCH="x86_64" ;;
+    aarch64) ARCH="arm64" ;;
+    *) return 1 ;;
+  esac
+  VERSION=$(_gh_latest_version $REPO) || return $?
+  _install_gh_tgz $REPO "v${VERSION}/tmux-${VERSION}-linux-${ARCH}.tar.gz" || return $?
+  /usr/local/bin/tmux -V >&2
 }
 
 function install-vim(){
@@ -326,7 +336,6 @@ function std_dev_apt(){
     ripgrep \
     shellcheck \
     sysstat \
-    tmux \
     ubuntu-advantage-tools \
     ubuntu-drivers-common \
     ubuntu-minimal \
@@ -334,6 +343,7 @@ function std_dev_apt(){
     vim-gtk3 \
     wget \
     xclip || return $?
+  install-tmux || return $?
   if [ -x /usr/bin/fdfind ] && [ ! -e ~/.local/bin/fd ]; then
     mkdir -p ~/.local/bin
     ln -s /usr/bin/fdfind ~/.local/bin/fd

@@ -27,8 +27,9 @@ sudo apt-fast install -y netcat make curl wget less openssh-client inotify-tools
 
 # common
 sudo add-apt-repository -y ppa:git-core/ppa ; sudo apt-fast update
-sudo apt-fast install -y git git-lfs fd-find ripgrep tmux proxychains jq socat keychain
+sudo apt-fast install -y git git-lfs fd-find ripgrep proxychains jq socat keychain
 [ ! -f ~/.local/bin/fd ] && mkdir -p ~/.local/bin && ln -s $(which fdfind) ~/.local/bin/fd
+[ -f ~/.dotfiles/install.sh ] && ~/.dotfiles/install.sh tmux
 
 # TODO: actually, hv this source install.sh, then run these; bc likely still want to run these once dotfiles
 
